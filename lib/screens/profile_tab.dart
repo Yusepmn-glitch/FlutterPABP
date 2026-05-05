@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import '../utils/theme.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'login_screen.dart';
 
 class ProfileTab extends StatelessWidget {
@@ -25,10 +26,23 @@ class ProfileTab extends StatelessWidget {
             Center(
               child: Stack(
                 children: [
-                  CircleAvatar(
-                    radius: 50,
-                    backgroundColor: AppTheme.primary.withAlpha(26), // 0.1 * 255 ≈ 26
-                    child: const Icon(Icons.person, size: 50, color: AppTheme.primary),
+                  ClipOval(
+                    child: SizedBox(
+                      width: 100,
+                      height: 100,
+                      child: CachedNetworkImage(
+                        imageUrl: user?.formattedPhoto ?? '',
+                        fit: BoxFit.cover,
+                        placeholder: (context, url) => Container(
+                          color: AppTheme.primary.withAlpha(26),
+                          child: const Center(child: CircularProgressIndicator()),
+                        ),
+                        errorWidget: (context, url, error) => Container(
+                          color: AppTheme.primary.withAlpha(26),
+                          child: const Icon(Icons.person, size: 50, color: AppTheme.primary),
+                        ),
+                      ),
+                    ),
                   ),
                   Positioned(
                     bottom: 0,

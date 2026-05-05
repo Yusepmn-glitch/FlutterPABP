@@ -11,6 +11,8 @@ class Kost {
   final String? longitude;
   final String? phone;
   final int? ownerId;
+  final String? ownerName;
+  final String? ownerPhoto;
   final List<String>? images;
   bool isFavorite;
 
@@ -27,6 +29,8 @@ class Kost {
     this.longitude,
     this.phone,
     this.ownerId,
+    this.ownerName,
+    this.ownerPhoto,
     this.images,
     this.isFavorite = false,
   });
@@ -56,6 +60,13 @@ class Kost {
     }
 
     return '$_baseUrl$cleanPath'.replaceAll(RegExp(r'(?<!:)/{2,}'), '/');
+  }
+
+  String get formattedOwnerPhoto {
+    if (ownerPhoto == null || ownerPhoto!.isEmpty || ownerPhoto == "null") {
+      return 'https://ui-avatars.com/api/?name=${ownerName ?? 'Owner'}&background=random&color=fff';
+    }
+    return _formatImageUrl(ownerPhoto);
   }
 
   factory Kost.fromJson(Map<String, dynamic> json) {
@@ -170,6 +181,8 @@ class Kost {
       longitude: json['longitude']?.toString(),
       phone: json['phone']?.toString() ?? (json['owner'] is Map ? json['owner']['phone']?.toString() : null),
       ownerId: int.tryParse((json['owner_id'] ?? (json['owner'] is Map ? json['owner']['id'] : null)).toString()),
+      ownerName: json['owner'] is Map ? json['owner']['name']?.toString() : null,
+      ownerPhoto: json['owner'] is Map ? json['owner']['photo']?.toString() : null,
       images: imagesList.isNotEmpty ? imagesList : [_formatImageUrl(mainImage)],
       isFavorite: json['is_favorite'] == 1 || json['is_favorite'] == true,
     );

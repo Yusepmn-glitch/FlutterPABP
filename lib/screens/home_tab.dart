@@ -294,7 +294,12 @@ class _HomeTabState extends State<HomeTab> {
                                   CircleAvatar(
                                     radius: 30,
                                     backgroundColor: Colors.white.withAlpha(50),
-                                    child: const Icon(Icons.person, color: Colors.white, size: 30),
+                                    backgroundImage: user?.photo != null 
+                                        ? NetworkImage(user!.formattedPhoto) 
+                                        : null,
+                                    child: user?.photo == null 
+                                        ? const Icon(Icons.person, color: Colors.white, size: 30) 
+                                        : null,
                                   ),
                                   const SizedBox(width: 15),
                                   Expanded(
