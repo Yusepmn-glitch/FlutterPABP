@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
-import 'package:geolocator/geolocator.dart'; 
+import 'package:geolocator/geolocator.dart';
 import '../providers/kost_provider.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/custom_text_field.dart';
@@ -16,7 +16,7 @@ class AddKostTab extends StatefulWidget {
 
 class _AddKostTabState extends State<AddKostTab> {
   final _formKey = GlobalKey<FormState>();
-  
+
   final _nameController = TextEditingController();
   final _addressController = TextEditingController();
   final _cityController = TextEditingController();
@@ -24,8 +24,8 @@ class _AddKostTabState extends State<AddKostTab> {
   final _descriptionController = TextEditingController();
   final _priceController = TextEditingController();
   final _facilitiesController = TextEditingController();
-  
-  String _selectedType = 'campur'; 
+
+  String _selectedType = 'campur';
   List<File> _images = [];
   final _picker = ImagePicker();
 
@@ -49,26 +49,32 @@ class _AddKostTabState extends State<AddKostTab> {
           forceLocationManager: true,
         ),
       );
-      
+
       setState(() {
         _lat = position.latitude;
         _lng = position.longitude;
         _isGettingLocation = false;
       });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Lokasi GPS Terkunci!')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Lokasi GPS Terkunci!')));
       }
     } catch (e) {
       setState(() => _isGettingLocation = false);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal GPS: $e')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Gagal GPS: $e')));
       }
     }
   }
 
   Future<void> _pickImages() async {
     if (_images.length >= 3) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Maksimal 3 foto')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Maksimal 3 foto')));
       return;
     }
 
@@ -95,7 +101,9 @@ class _AddKostTabState extends State<AddKostTab> {
               title: const Text('Kamera'),
               onTap: () async {
                 Navigator.pop(context);
-                final XFile? pickedFile = await _picker.pickImage(source: ImageSource.camera);
+                final XFile? pickedFile = await _picker.pickImage(
+                  source: ImageSource.camera,
+                );
                 if (pickedFile != null) {
                   setState(() => _images.add(File(pickedFile.path)));
                 }
@@ -110,11 +118,15 @@ class _AddKostTabState extends State<AddKostTab> {
   void _submit() async {
     if (!_formKey.currentState!.validate()) return;
     if (_images.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Pilih minimal 1 foto')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Pilih minimal 1 foto')));
       return;
     }
     if (_lat == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ambil lokasi GPS dulu')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Ambil lokasi GPS dulu')));
       return;
     }
 
@@ -126,35 +138,50 @@ class _AddKostTabState extends State<AddKostTab> {
       "address": _addressController.text,
       "city": _cityController.text,
       "province": _provinceController.text,
-      "latitude": _lat, 
+      "latitude": _lat,
       "longitude": _lng,
       "type": _selectedType,
     };
 
     final success = await provider.addKostComplex(
-      kostData: data, 
-      price: _priceController.text, 
+      kostData: data,
+      price: _priceController.text,
       images: _images,
       facilities: _facilitiesController.text,
     );
 
     if (success && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Kost Berhasil Diupload!')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Kost Berhasil Diupload!')));
       _clearForm();
     }
   }
 
   void _clearForm() {
-    _nameController.clear(); _addressController.clear(); _cityController.clear();
-    _provinceController.clear(); _descriptionController.clear(); _priceController.clear();
+    _nameController.clear();
+    _addressController.clear();
+    _cityController.clear();
+    _provinceController.clear();
+    _descriptionController.clear();
+    _priceController.clear();
     _facilitiesController.clear();
-    setState(() { _images = []; _lat = null; _lng = null; });
+    setState(() {
+      _images = [];
+      _lat = null;
+      _lng = null;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tambah Kost', style: TextStyle(fontWeight: FontWeight.bold))),
+      appBar: AppBar(
+        title: const Text(
+          'Tambah Kost',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Form(
@@ -162,31 +189,58 @@ class _AddKostTabState extends State<AddKostTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Foto Kost (Maksimal 3)', style: TextStyle(fontWeight: FontWeight.bold)),
+              const Text(
+                'Foto Kost (Maksimal 3)',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 10),
               SizedBox(
                 height: 100,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   children: [
-                    ..._images.map((img) => Stack(
-                      children: [
-                        Container(
-                          margin: const EdgeInsets.only(right: 10),
-                          width: 100, height: 100,
-                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.grey[300]!)),
-                          child: ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.file(img, fit: BoxFit.cover)),
-                        ),
-                        Positioned(right: 5, top: 0, child: IconButton(icon: const Icon(Icons.cancel, color: Colors.red), onPressed: () => setState(() => _images.remove(img)))),
-                      ],
-                    )),
+                    ..._images.map(
+                      (img) => Stack(
+                        children: [
+                          Container(
+                            margin: const EdgeInsets.only(right: 10),
+                            width: 100,
+                            height: 100,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: Colors.grey[300]!),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: Image.file(img, fit: BoxFit.cover),
+                            ),
+                          ),
+                          Positioned(
+                            right: 5,
+                            top: 0,
+                            child: IconButton(
+                              icon: const Icon(Icons.cancel, color: Colors.red),
+                              onPressed: () =>
+                                  setState(() => _images.remove(img)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     if (_images.length < 3)
                       GestureDetector(
                         onTap: _pickImages,
                         child: Container(
-                          width: 100, height: 100,
-                          decoration: BoxDecoration(color: Colors.grey[200], borderRadius: BorderRadius.circular(10)),
-                          child: const Icon(Icons.add_a_photo, color: Colors.grey),
+                          width: 100,
+                          height: 100,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[200],
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.add_a_photo,
+                            color: Colors.grey,
+                          ),
                         ),
                       ),
                   ],
@@ -194,37 +248,88 @@ class _AddKostTabState extends State<AddKostTab> {
               ),
               const SizedBox(height: 20),
               Container(
-                width: double.infinity, padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: Colors.green[50], borderRadius: BorderRadius.circular(12)),
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.green[50],
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 child: Column(
                   children: [
-                    Text(_lat != null ? "GPS Siap ($_lat, $_lng)" : "GPS Belum Diambil", style: TextStyle(color: _lat != null ? Colors.green : Colors.red, fontWeight: FontWeight.bold)),
-                    TextButton.icon(onPressed: _isGettingLocation ? null : _getCurrentLocation, icon: const Icon(Icons.my_location), label: Text(_isGettingLocation ? "Mencari..." : "Ambil Lokasi")),
+                    Text(
+                      _lat != null
+                          ? "GPS Siap ($_lat, $_lng)"
+                          : "GPS Belum Diambil",
+                      style: TextStyle(
+                        color: _lat != null ? Colors.green : Colors.red,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: _isGettingLocation
+                          ? null
+                          : _getCurrentLocation,
+                      icon: const Icon(Icons.my_location),
+                      label: Text(
+                        _isGettingLocation ? "Mencari..." : "Ambil Lokasi",
+                      ),
+                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 20),
-              CustomTextField(label: 'Nama Kost', hint: 'Nama Kost', controller: _nameController, validator: (v) => v!.isEmpty ? 'Wajib diisi' : null),
-              CustomTextField(label: 'Harga/Bulan', hint: 'Contoh: 1000000', controller: _priceController, keyboardType: TextInputType.number),
-              CustomTextField(label: 'Fasilitas', hint: 'WiFi, AC, Dapur', controller: _facilitiesController),
+              CustomTextField(
+                label: 'Nama Kost',
+                hint: 'Nama Kost',
+                controller: _nameController,
+                validator: (v) => v!.isEmpty ? 'Wajib diisi' : null,
+              ),
+              CustomTextField(
+                label: 'Harga/Bulan',
+                hint: 'Contoh: 1000000',
+                controller: _priceController,
+                keyboardType: TextInputType.number,
+              ),
+              CustomTextField(
+                label: 'Fasilitas',
+                hint: 'WiFi, AC, Dapur',
+                controller: _facilitiesController,
+              ),
               Row(
                 children: [
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Tipe Kost', style: TextStyle(fontWeight: FontWeight.w600)),
+                        const Text(
+                          'Tipe Kost',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
                         const SizedBox(height: 8),
                         DropdownButtonFormField<String>(
-                          value: _selectedType,
+                          initialValue: _selectedType,
                           decoration: InputDecoration(
                             filled: true,
                             fillColor: Colors.white,
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide(color: Colors.grey[200]!)),
-                            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide(color: Colors.grey[200]!)),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(15),
+                              borderSide: BorderSide(color: Colors.grey[200]!),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(15),
+                              borderSide: BorderSide(color: Colors.grey[200]!),
+                            ),
                           ),
-                          items: ['putra', 'putri', 'campur'].map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
+                          items: ['putra', 'putri', 'campur']
+                              .map(
+                                (t) =>
+                                    DropdownMenuItem(value: t, child: Text(t)),
+                              )
+                              .toList(),
                           onChanged: (v) => setState(() => _selectedType = v!),
                         ),
                         const SizedBox(height: 12),
@@ -233,15 +338,35 @@ class _AddKostTabState extends State<AddKostTab> {
                   ),
                 ],
               ),
-              CustomTextField(label: 'Alamat Lengkap', hint: 'Jl. Merdeka No. 1', controller: _addressController),
+              CustomTextField(
+                label: 'Alamat Lengkap',
+                hint: 'Jl. Merdeka No. 1',
+                controller: _addressController,
+              ),
               Row(
                 children: [
-                  Expanded(child: CustomTextField(label: 'Kota', hint: 'Jambi', controller: _cityController)),
+                  Expanded(
+                    child: CustomTextField(
+                      label: 'Kota',
+                      hint: 'Jambi',
+                      controller: _cityController,
+                    ),
+                  ),
                   const SizedBox(width: 10),
-                  Expanded(child: CustomTextField(label: 'Provinsi', hint: 'Jambi', controller: _provinceController)),
+                  Expanded(
+                    child: CustomTextField(
+                      label: 'Provinsi',
+                      hint: 'Jambi',
+                      controller: _provinceController,
+                    ),
+                  ),
                 ],
               ),
-              CustomTextField(label: 'Deskripsi', hint: 'Keterangan tambahan...', controller: _descriptionController),
+              CustomTextField(
+                label: 'Deskripsi',
+                hint: 'Keterangan tambahan...',
+                controller: _descriptionController,
+              ),
               const SizedBox(height: 20),
               CustomButton(text: 'Posting Kost', onPressed: _submit),
               const SizedBox(height: 50),
